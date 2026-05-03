@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TS Image Compressor</title>
+    <style>
+        :root { --primary: #2563eb; --secondary: #64748b; --success: #059669; --bg: #f1f5f9; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 600px; margin: 0 auto; }
+        
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { color: var(--primary); margin-bottom: 5px; }
+        .about-box { background: #fff; padding: 15px; border-radius: 8px; font-size: 0.9rem; border-left: 4px solid var(--primary); margin-bottom: 20px; }
+        
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .input-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; }
+        
+        input[type="file"], select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        
+        .btn-group { display: flex; gap: 10px; flex-direction: column; }
+        button { width: 100%; border: none; padding: 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 1rem; transition: 0.2s; }
+        
+        #compress-btn { background: var(--primary); color: white; }
+        #compress-btn:hover { background: #1d4ed8; }
+        
+        #download-btn { background: var(--success); color: white; display: none; }
+        #download-btn:hover { background: #047857; }
+
+        #preview { width: 100%; border-radius: 8px; margin-top: 1.5rem; display: none; border: 1px solid #e2e8f0; }
+        .stats { margin-top: 15px; padding: 10px; background: #f8fafc; border-radius: 6px; display: none; font-family: monospace; }
+        .footer { text-align: center; margin-top: 2rem; color: var(--secondary); font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>TS Image Compressor</h1>
+        <div class="about-box">
+            <strong>About Us:</strong> Developed by <b>MUHAMMAD TAQWEEM</b> and <b>MUHAMMAD SAMEER</b>. Dedicated to fast and secure image processing.
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="input-group">
+            <label>Select Image</label>
+            <input type="file" id="upload" accept="image/*">
+        </div>
+
+        <div class="input-group">
+            <label>Target Size Limit</label>
+            <select id="targetSize">
+                <option value="100" selected>Under 100 KB</option>
+                <option value="200">Under 200 KB</option>
+                <option value="500">Under 500 KB</option>
+                <option value="1000">Under 1 MB</option>
+            </select>
+        </div>
+
+        <div class="btn-group">
+            <button id="compress-btn">Compress Image</button>
+            <button id="download-btn">Download Compressed Image</button>
+        </div>
+
+        <div class="stats" id="stats"></div>
+        <img id="preview" alt="Compressed Preview">
+    </div>
+
+    <div class="footer">
+        &copy; 2026 TS Image Compressor | Secure Client-Side Processing
+    </div>
+</div>
+
+<script>
+    const upload = document.getElementById('upload');
+    const targetSizeSelect = document.getElementById('targetSize');
+    const compressBtn = document.getElementById('compress-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const stats = document.getElementById('stats');
+    const preview = document.getElementById('preview');
+
+    let compressedDataUrl = "";
+    let originalFileName = "";
+
+    compressBtn.onclick = () => {
+        const file = upload.files[0];
+        if (!file) return alert("Please select an image first!");
+
+        originalFileName = file.name.split('.')[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+
+                let quality = 0.9;
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                const targetBytes = targetSizeSelect.value * 1024;
+
+                // Compression loop
+                while (dataUrl.length * 0.75 > targetBytes && quality > 0.05) {
+                    quality -= 0.05;
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                }
+
+                // Store for download
+                compressedDataUrl = dataUrl;
+
+                // Update UI
+                preview.src = dataUrl;
+                preview.style.display = 'block';
+                stats.style.display = 'block';
+                downloadBtn.style.display = 'block';
+
+                const originalSize = (file.size / 1024).toFixed(2);
+                const compressedSize = (dataUrl.length * 0.75 / 1024).toFixed(2);
+                stats.innerHTML = `<b>Original:</b> ${originalSize} KB<br><b>Compressed:</b> ${compressedSize} KB`;
+            };
+        };
+    };
+
+    downloadBtn.onclick = () => {
+        if (!compressedDataUrl) return;
+        const link = document.createElement('a');
+        link.download = `TS_compressed_${originalFileName}.jpg`;
+        link.href = compressedDataUrl;
+        link.click();
+    };
+</script>
+
+</body>
+</html>
