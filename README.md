@@ -1,2 +1,2 @@
 # AICT-PROJECT---IMAGE-COMPRESSOR-BY-MUHAMMAD-TAQWEEM-MUHAMMAD-SAMEER-
-TS Image Compressor is a web-based utility designed for fast and secure image processing. Developed by Muhammad Taqweem and Muhammad Sameer, the tool allows users to reduce the file size of their images directly within their browser.
+TS Image Compressor is a web-based utility designed for fast and secure image processing. Developed by Muhammad Taqweem and Muhammad Sameer, the tool allows users to reduce the file size of their images directly within their browser.Users can choose specific target size limits, including options for under 100 KB, 200 KB, 500 KB, or 1 MB.
